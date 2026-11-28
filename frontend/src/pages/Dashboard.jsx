@@ -5,6 +5,7 @@ import SummaryCards from "../components/SummaryCards";
 import TransactionForm from "../components/TransactionForm";
 import TransactionList from "../components/TransactionList";
 import DeleteDialog from "../components/DeleteDialog";
+import MonthlyBudgets from "../components/MonthlyBudgets";
 import { useAuth } from "../context/AuthContext";
 import api, { errorMessage } from "../services/api";
 
@@ -69,42 +70,39 @@ export default function Dashboard() {
   function edit(item) {
     setEditing(item);
     requestAnimationFrame(() =>
-      document
-        .getElementById("transaction-form")
-        ?.scrollIntoView({
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-            .matches
-            ? "instant"
-            : "smooth",
-          block: "start",
-        }),
+      document.getElementById("transaction-form")?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+        block: "start",
+      }),
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
       <Navbar />
       <main className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 lg:px-12">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mb-2 text-sm font-medium text-emerald-700">
+            <p className="mb-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">
               TU PANORAMA FINANCIERO
             </p>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
               Hola, {user.name.split(" ")[0]}
-              <span className="text-emerald-600">.</span>
+              <span className="text-emerald-600 dark:text-emerald-400">.</span>
             </h1>
-            <p className="mt-2 text-slate-500">
+            <p className="mt-2 text-slate-500 dark:text-slate-400">
               Tus cuentas claras. Tus decisiones, más simples.
             </p>
           </div>
-          <span className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-500">
+          <span className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-500 dark:text-slate-400">
             <CalendarDays size={16} /> Todo tu historial
           </span>
         </div>
         {notice && (
           <div
-            className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+            className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-300"
             role="status"
           >
             <span className="flex items-center gap-2">
@@ -112,7 +110,7 @@ export default function Dashboard() {
               {notice}
             </span>
             <button
-              className="rounded p-1 hover:bg-emerald-100"
+              className="rounded p-1 hover:bg-emerald-100 dark:hover:bg-emerald-900"
               type="button"
               onClick={() => setNotice("")}
               aria-label="Cerrar aviso"
@@ -124,7 +122,7 @@ export default function Dashboard() {
         {error ? (
           <section role="alert" className="panel">
             <h2 className="section-title">No pudimos cargar tus movimientos</h2>
-            <p className="my-3 text-slate-500">{error}</p>
+            <p className="my-3 text-slate-500 dark:text-slate-400">{error}</p>
             <button
               type="button"
               className="primary-button"
@@ -142,7 +140,7 @@ export default function Dashboard() {
                 <Suspense
                   fallback={
                     <div
-                      className="panel h-full text-sm text-slate-500"
+                      className="panel h-full text-sm text-slate-500 dark:text-slate-400"
                       role="status"
                     >
                       Cargando gráfico…
@@ -163,6 +161,7 @@ export default function Dashboard() {
                 )}
               </div>
             </div>
+            {!loading && <MonthlyBudgets transactions={transactions} />}
             <TransactionList
               transactions={transactions}
               filters={filters}
@@ -173,7 +172,7 @@ export default function Dashboard() {
             />
           </>
         )}
-        <footer className="mt-9 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5 text-xs text-slate-400">
+        <footer className="mt-9 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 dark:border-slate-700 pt-5 text-xs text-slate-400">
           <span>finanzas. · Gestor de Finanzas Personales</span>
           <span>Un movimiento a la vez.</span>
         </footer>

@@ -21,6 +21,7 @@ const api = request(app);
 let owner;
 let other;
 let expenseId;
+let budgetId;
 
 before(async () => {
   execFileSync(
@@ -287,4 +288,146 @@ test("API: health, 404 en JSON y CORS de desarrollo", async () => {
     .get("/api/health")
     .set("Origin", "https://otro-ejemplo.test");
   assert.equal(foreign.headers["access-control-allow-origin"], undefined);
+});
+
+const budgetInput = {
+  category: "Comida",
+  limitAmount: 15000.75,
+  month: 2,
+  year: 2025,
+};
+
+test("presupuestos: todas las rutas requieren sesión", async () => {
+  await api.get("/api/budgets").expect(401);
+  await api.post("/api/budgets").send(budgetInput).expect(401);
+  await api.delete("/api/budgets/1").expect(401);
+});
+
+test("presupuestos: creación, unicidad por categoría/mes/usuario y persistencia", async () => {
+  const created = await api
+    .post("/api/budgets")
+    .set(asOwner())
+    .send(budgetInput)
+    .expect(201);
+  budgetId = created.body.id;
+  assert.equal(created.body.userId, owner.user.id);
+  assert.equal(created.body.limitAmount, 15000.75);
+  assert.equal(
+    (await prisma.budget.findUnique({ where: { id: budgetId } })).category,
+    "Comida",
+  );
+  const duplicate = await api
+    .post("/api/budgets")
+    .set(asOwner())
+    .send(budgetInput)
+    .expect(409);
+  assert.match(duplicate.body.message, /presupuesto/);
+  await api.post("/api/budgets").set(asOther()).send(budgetInput).expect(201);
+  await api
+    .post("/api/budgets")
+    .set(asOwner())
+    .send({ ...budgetInput, month: 3 })
+    .expect(201);
+  await api
+    .post("/api/budgets")
+    .set(asOwner())
+    .send({ ...budgetInput, year: 2024 })
+    .expect(201);
+});
+
+test("presupuestos: filtros de mes/año, período predeterminado y aislamiento del listado", async () => {
+  const filtered = await api
+    .get("/api/budgets?month=2&year=2025")
+    .set(asOwner())
+    .expect(200);
+  assert.equal(filtered.body.length, 1);
+  assert.equal(filtered.body[0].id, budgetId);
+  const others = await api
+    .get("/api/budgets?month=2&year=2025")
+    .set(asOther())
+    .expect(200);
+  assert.equal(others.body.length, 1);
+  assert.notEqual(others.body[0].id, budgetId);
+  const now = new Date();
+  await api
+    .post("/api/budgets")
+    .set(asOwner())
+    .send({
+      ...budgetInput,
+      category: "Otros",
+      month: now.getMonth() + 1,
+      year: now.getFullYear(),
+    })
+    .expect(201);
+  const current = await api.get("/api/budgets").set(asOwner()).expect(200);
+  assert.ok(current.body.some((item) => item.category === "Otros"));
+  assert.ok(
+    current.body.every(
+      (item) =>
+        item.month === now.getMonth() + 1 && item.year === now.getFullYear(),
+    ),
+  );
+});
+
+test("presupuestos: validación de límites, períodos, categorías y asignación de propietario", async () => {
+  for (const patch of [
+    { limitAmount: 0 },
+    { limitAmount: -1 },
+    { limitAmount: 1.234 },
+    { limitAmount: "100" },
+    { limitAmount: null },
+    { limitAmount: 1000000000 },
+    { month: 0 },
+    { month: 13 },
+    { month: 1.5 },
+    { month: "2" },
+    { year: 1969 },
+    { year: 10000 },
+    { year: 2026.5 },
+    { year: null },
+    { category: "Inventada" },
+    { userId: other.user.id },
+  ]) {
+    await api
+      .post("/api/budgets")
+      .set(asOwner())
+      .send({ ...budgetInput, ...patch })
+      .expect(400);
+  }
+  await api.post("/api/budgets").set(asOwner()).send({}).expect(400);
+  await api.post("/api/budgets").set(asOwner()).send([]).expect(400);
+  for (const query of [
+    "month=13",
+    "month=",
+    "month=abc",
+    "month=1.2",
+    "month=2&month=3",
+    "year=10000",
+    "year=2026.5",
+  ]) {
+    await api.get(`/api/budgets?${query}`).set(asOwner()).expect(400);
+  }
+  await api.delete("/api/budgets/abc").set(asOwner()).expect(400);
+  await api.delete("/api/budgets/0").set(asOwner()).expect(400);
+});
+
+test("presupuestos: borrado solo por el propietario sin afectar movimientos", async () => {
+  await api.delete(`/api/budgets/${budgetId}`).set(asOther()).expect(404);
+  assert.notEqual(
+    await prisma.budget.findUnique({ where: { id: budgetId } }),
+    null,
+  );
+  const count = await prisma.transaction.count({
+    where: { userId: owner.user.id },
+  });
+  await api.delete(`/api/budgets/${budgetId}`).set(asOwner()).expect(204);
+  assert.equal(
+    await prisma.budget.findUnique({ where: { id: budgetId } }),
+    null,
+  );
+  assert.equal(
+    await prisma.transaction.count({ where: { userId: owner.user.id } }),
+    count,
+  );
+  await api.delete(`/api/budgets/${budgetId}`).set(asOwner()).expect(404);
 });

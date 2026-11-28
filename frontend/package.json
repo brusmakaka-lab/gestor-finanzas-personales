@@ -10,6 +10,7 @@
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "build": "vite build",
     "test:e2e": "playwright test",
+    "test:unit": "node --test unit/*.test.js",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort"
   },
   "dependencies": {

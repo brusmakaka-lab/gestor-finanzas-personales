@@ -20,14 +20,15 @@ export default function SummaryCards({ transactions, loading }) {
       title: "Total ingresos",
       value: income / 100,
       icon: TrendingUp,
-      color: "text-emerald-700 bg-emerald-50",
+      color:
+        "text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950",
       caption: "Cada ingreso suma a tus objetivos",
     },
     {
       title: "Total gastos",
       value: expense / 100,
       icon: TrendingDown,
-      color: "text-rose-600 bg-rose-50",
+      color: "text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950",
       caption: "Conoce en qué usas tu dinero",
     },
   ];
@@ -39,11 +40,11 @@ export default function SummaryCards({ transactions, loading }) {
       {cards.map(({ title, value, icon: Icon, dark, color, caption }) => (
         <article
           key={title}
-          className={`relative overflow-hidden rounded-2xl border p-6 ${dark ? "border-emerald-900 bg-emerald-900 text-white" : "border-slate-200 bg-white text-slate-900"}`}
+          className={`relative overflow-hidden rounded-2xl border p-6 ${dark ? "border-emerald-900 bg-emerald-900 text-white" : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"}`}
         >
           <div className="flex items-center justify-between gap-3">
             <h2
-              className={`text-sm font-medium ${dark ? "text-emerald-100" : "text-slate-600"}`}
+              className={`text-sm font-medium ${dark ? "text-emerald-100" : "text-slate-600 dark:text-slate-300"}`}
             >
               {title}
             </h2>
@@ -60,7 +61,7 @@ export default function SummaryCards({ transactions, loading }) {
             {loading ? "—" : money(value)}
           </p>
           <p
-            className={`mt-3 text-sm ${dark ? "text-emerald-100/80" : "text-slate-500"}`}
+            className={`mt-3 text-sm ${dark ? "text-emerald-100/80" : "text-slate-500 dark:text-slate-400"}`}
           >
             {caption}
           </p>

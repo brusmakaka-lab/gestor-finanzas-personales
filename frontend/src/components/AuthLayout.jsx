@@ -2,7 +2,7 @@ import { ChartNoAxesCombined, Check, Wallet } from "lucide-react";
 
 export default function AuthLayout({ children }) {
   return (
-    <div className="min-h-screen bg-white lg:grid lg:grid-cols-2">
+    <div className="min-h-screen bg-white dark:bg-slate-900 lg:grid lg:grid-cols-2">
       <aside className="relative hidden overflow-hidden bg-emerald-950 px-14 py-12 text-white lg:flex lg:flex-col xl:px-20">
         <div className="flex items-center gap-3 text-2xl font-bold tracking-tight">
           <span className="rounded-xl bg-white/10 p-2.5">
@@ -53,7 +53,7 @@ export default function AuthLayout({ children }) {
         <div className="mx-auto w-full max-w-sm">
           <a
             href="/login"
-            className="mb-12 flex items-center gap-2 text-xl font-bold text-emerald-800 lg:hidden"
+            className="mb-12 flex items-center gap-2 text-xl font-bold text-emerald-800 dark:text-emerald-300 lg:hidden"
           >
             <Wallet size={27} /> finanzas.
           </a>

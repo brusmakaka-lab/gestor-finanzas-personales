@@ -36,22 +36,27 @@ export default function DeleteDialog({ transaction, onClose, onConfirm }) {
     <dialog
       ref={dialogRef}
       aria-labelledby="delete-title"
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border-0 p-7 shadow-xl backdrop:bg-slate-950/45"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border-0 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 p-7 shadow-xl backdrop:bg-slate-950/45"
       onCancel={(event) => {
         event.preventDefault();
         if (!deleting) onClose();
       }}
     >
-      <span className="mb-5 inline-flex rounded-xl bg-rose-50 p-3 text-rose-600">
+      <span className="mb-5 inline-flex rounded-xl bg-rose-50 dark:bg-rose-950 p-3 text-rose-600 dark:text-rose-400">
         <Trash2 size={24} />
       </span>
-      <h2 id="delete-title" className="text-xl font-bold text-slate-900">
+      <h2
+        id="delete-title"
+        className="text-xl font-bold text-slate-900 dark:text-slate-100"
+      >
         ¿Eliminar este movimiento?
       </h2>
-      <p className="mt-3 break-words text-sm leading-relaxed text-slate-500">
+      <p className="mt-3 break-words text-sm leading-relaxed text-slate-500 dark:text-slate-400">
         Se eliminará{" "}
-        <strong className="text-slate-700">{transaction.title}</strong> por{" "}
-        {money(transaction.amount)}. Esta acción no se puede deshacer.
+        <strong className="text-slate-700 dark:text-slate-300">
+          {transaction.title}
+        </strong>{" "}
+        por {money(transaction.amount)}. Esta acción no se puede deshacer.
       </p>
       {error && (
         <p className="error-message mt-4" role="alert">

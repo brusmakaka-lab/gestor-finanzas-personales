@@ -16,6 +16,7 @@ model User {
   password     String
   createdAt    DateTime      @default(now())
   transactions Transaction[]
+  budgets      Budget[]
 }
 
 model Transaction {
@@ -29,4 +30,17 @@ model Transaction {
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, date])
+}
+
+model Budget {
+  id          Int    @id @default(autoincrement())
+  category    String
+  limitAmount Float
+  month       Int
+  year        Int
+  userId      Int
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, category, month, year])
+  @@index([userId, year, month])
 }

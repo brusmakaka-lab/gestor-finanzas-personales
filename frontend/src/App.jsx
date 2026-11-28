@@ -15,7 +15,7 @@ function Guard({ authenticated }) {
   if (loading)
     return (
       <div
-        className="flex min-h-screen items-center justify-center bg-slate-50 text-slate-500"
+        className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950 text-slate-500 dark:text-slate-400"
         role="status"
       >
         Preparando tu espacio…

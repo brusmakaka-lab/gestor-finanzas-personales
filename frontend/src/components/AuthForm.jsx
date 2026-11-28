@@ -45,13 +45,13 @@ export default function AuthForm({ register = false }) {
 
   return (
     <AuthLayout>
-      <span className="text-sm font-semibold text-emerald-700">
+      <span className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
         EMPIEZA POR TI
       </span>
-      <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+      <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
         {register ? "Crea tu cuenta" : "Qué bueno verte"}
       </h2>
-      <p className="mb-8 mt-3 leading-relaxed text-slate-500">
+      <p className="mb-8 mt-3 leading-relaxed text-slate-500 dark:text-slate-400">
         {register
           ? "Tu primer paso hacia unas finanzas más organizadas."
           : "Ingresa a tu espacio y toma el control de tus finanzas."}
@@ -117,7 +117,7 @@ export default function AuthForm({ register = false }) {
               <button
                 type="button"
                 onClick={() => setShowPassword((previous) => !previous)}
-                className="absolute right-2 top-1.5 rounded-lg p-2 text-slate-400 hover:text-slate-700"
+                className="absolute right-2 top-1.5 rounded-lg p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-300"
                 aria-label={
                   showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
                 }
@@ -126,7 +126,7 @@ export default function AuthForm({ register = false }) {
               </button>
             </div>
             {register && (
-              <p className="mt-2 text-xs text-slate-500">
+              <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                 Usa al menos 8 caracteres. Máximo 72 bytes.
               </p>
             )}
@@ -150,11 +150,11 @@ export default function AuthForm({ register = false }) {
               : "Iniciar sesión"}
         </button>
       </form>
-      <p className="mt-7 text-center text-sm text-slate-500">
+      <p className="mt-7 text-center text-sm text-slate-500 dark:text-slate-400">
         {register ? "¿Ya tienes una cuenta?" : "¿Es tu primera vez?"}{" "}
         <Link
           to={register ? "/login" : "/register"}
-          className="font-semibold text-emerald-700 hover:underline"
+          className="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
         >
           {register ? "Inicia sesión" : "Crea una cuenta"}
         </Link>

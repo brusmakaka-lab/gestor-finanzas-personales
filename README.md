@@ -1,6 +1,6 @@
 # Gestor de Finanzas Personales
 
-Aplicación full-stack local en español para registrar ingresos y gastos. Incluye registro e inicio de sesión, balance, gráfico por categoría, búsqueda, filtros, edición y eliminación con confirmación. Diseño adaptable a escritorio y móvil con montos en pesos argentinos (ARS).
+Aplicación full-stack local en español para registrar ingresos y gastos. Incluye registro e inicio de sesión, balance, gráfico por categoría, búsqueda, filtros, edición y eliminación con confirmación, presupuestos mensuales con alertas, exportación CSV y modo oscuro persistente. Diseño adaptable a escritorio y móvil con montos en pesos argentinos (ARS).
 
 ## Ubicación y requisitos
 
@@ -132,6 +132,29 @@ Tipos: `INCOME`, `EXPENSE`. Categorías: Comida, Transporte, Vivienda, Ocio, Sal
 
 El correo se normaliza en minúsculas, las contraseñas se hashean con bcrypt (12 rondas) y los tokens vencen a los 7 días. Las consultas y escrituras verifican el propietario. La API devuelve errores JSON y nunca devuelve el hash de contraseña. El frontend guarda el JWT en `localStorage`, lo agrega mediante Axios y valida la sesión con `/auth/me` al recargar. Los filtros de la interfaz actúan sobre la lista cargada; las tarjetas y el gráfico siempre muestran todo el historial.
 
+## Presupuestos mensuales
+
+La sección **Presupuestos del Mes** permite elegir un mes, definir límites por categoría y eliminarlos con confirmación. Cada usuario puede tener un único presupuesto por categoría, mes y año; un duplicado devuelve 409. Los límites son importes positivos con hasta dos decimales. Mes y año deben ser enteros entre 1–12 y 1970–9999, respectivamente.
+
+| Método | Ruta                              | Comportamiento                                                                   |
+| ------ | --------------------------------- | -------------------------------------------------------------------------------- |
+| GET    | `/api/budgets`                    | Presupuestos propios del mes y año actuales                                      |
+| GET    | `/api/budgets?month=11&year=2026` | Presupuestos propios del período elegido                                         |
+| POST   | `/api/budgets`                    | Recibe `category`, `limitAmount`, `month`, `year`; crea un límite y devuelve 201 |
+| DELETE | `/api/budgets/:id`                | Elimina un presupuesto propio; devuelve 204                                      |
+
+Las barras suman exclusivamente los gastos de esa categoría en el mes y año seleccionados. Se actualizan al crear, editar o eliminar movimientos y no dependen de los filtros de la lista. Hasta el 80% se muestran verdes; al superar el 80% se muestran amarillas; al superar el 100% se muestran rojas con el importe excedido. Exactamente el 100% mantiene la advertencia amarilla. El progreso visual se limita al ancho de la barra, mientras el texto conserva el gasto real.
+
+La migración `add_budgets` añade el modelo `Budget`, la relación con `User`, la restricción de unicidad y el índice por usuario y período. Está aplicada en la base local. En una copia recién descargada, `npm run setup` aplica ambas migraciones sin borrar los movimientos existentes.
+
+## Exportar a Excel
+
+**Exportar CSV** descarga únicamente los movimientos que cumplen los filtros de tipo, categoría y búsqueda activos. El archivo contiene Fecha, Título, Categoría, Tipo y Monto; usa UTF-8 con BOM, separador `;` declarado mediante `sep=;`, finales de línea CRLF y coma decimal. Los títulos con comillas, separadores o saltos de línea se escapan; los textos que podrían interpretarse como fórmulas se exportan como texto. El botón se desactiva si no hay filas para exportar. Es un archivo CSV compatible con Excel, sin conversión a `.xlsx`.
+
+## Modo oscuro
+
+El botón de sol/luna de la barra de navegación alterna el tema. `frontend/tailwind.config.js` declara `darkMode: "class"` y se carga desde el CSS mediante `@config`, conservando Tailwind 4. `ThemeProvider` aplica la clase `dark` en `<html>` y guarda la preferencia en `localStorage` (`finanzas.theme.v1`). El tema se restaura antes del primer render y se sincroniza entre pestañas. Las pantallas de acceso, tarjetas, controles, gráfico, tabla, presupuestos y modales tienen estilos oscuros; no se necesitan nuevas variables de entorno ni dependencias.
+
 ## Variables de entorno
 
 `backend/.env`:
@@ -172,18 +195,21 @@ npm test
 npm audit
 ```
 
-Las 10 pruebas de integración crean una base SQLite temporal en `backend/work/` y verifican hash de contraseñas, registro duplicado, credenciales, JWT vencido o alterado, CRUD, filtros, validación, persistencia, aislamiento entre usuarios, respuestas JSON y CORS.
+Las 15 pruebas de integración crean una base SQLite temporal en `backend/work/` y verifican hash de contraseñas, registro duplicado, credenciales, JWT vencido o alterado, CRUD, filtros, validación, persistencia, aislamiento entre usuarios, respuestas JSON, CORS y presupuestos (períodos, unicidad, validación y borrado por propietario).
 
 Frontend:
 
 ```powershell
 npm run build
+npm run test:unit
 npm run test:e2e
 npm audit
 ```
 
 La prueba E2E usa Google Chrome instalado. Inicia y detiene sus propios servidores en los puertos 4000 y 5173: deben estar libres antes de ejecutarla. Para ejecutarla en un equipo sin Chrome, instala Chrome o adapta `channel` en `frontend/playwright.config.js` al navegador disponible.
 
-El recorrido real verifica registro, login, redirección de ruta protegida, alta de ingresos y gastos, resumen, gráfico, filtros combinados, búsqueda, edición, persistencia al recargar, vista móvil sin desbordamiento, confirmación de borrado y cierre de sesión. Guarda capturas en `work/qa/`. Crea y elimina únicamente su cuenta temporal de prueba.
+Las 5 pruebas unitarias verifican el formato del CSV, acentos, escapes, protección de fórmulas, umbrales exactos de presupuestos y selección de gastos por categoría y período. Los dos recorridos reales en Chrome verifican el flujo original de autenticación y movimientos, más creación y eliminación de presupuestos, actualización inmediata de alertas, descarga del CSV filtrado y persistencia de ambos temas. También comprueban el modal oscuro y la vista móvil sin desbordamiento. Guardan capturas y un CSV en `work/qa/`. Crean y eliminan únicamente sus cuentas temporales de prueba.
+
+Referencias de las mejoras: [modo oscuro de Tailwind](https://tailwindcss.com/docs/dark-mode), [CSV UTF-8 en Excel](https://support.microsoft.com/en-us/excel/opening-csv-utf-8-files-correctly-in-excel).
 
 Fuentes técnicas consultadas: [Tailwind con Vite](https://tailwindcss.com/docs/installation/using-vite), [Prisma Migrate 6](https://www.prisma.io/docs/orm/v6/prisma-migrate/getting-started), [limitaciones al cambiar de motor](https://www.prisma.io/docs/orm/v6/prisma-migrate/understanding-prisma-migrate/limitations-and-known-issues).

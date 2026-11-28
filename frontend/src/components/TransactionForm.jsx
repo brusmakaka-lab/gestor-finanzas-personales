@@ -71,7 +71,7 @@ export default function TransactionForm({ transaction, onSave, onCancel }) {
           <h2 className="section-title" id="form-title">
             {editing ? "Editar movimiento" : "Nuevo movimiento"}
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {editing
               ? "Ajusta los datos de tu registro."
               : "Un pequeño registro, más claridad."}
@@ -92,19 +92,27 @@ export default function TransactionForm({ transaction, onSave, onCancel }) {
         <fieldset disabled={saving} className="space-y-4 disabled:opacity-70">
           <legend className="sr-only">Datos del movimiento</legend>
           <div
-            className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1.5"
+            className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 dark:bg-slate-800 p-1.5"
             role="group"
             aria-label="Tipo de movimiento"
           >
             {[
-              { value: "EXPENSE", label: "Gasto", color: "text-rose-700" },
-              { value: "INCOME", label: "Ingreso", color: "text-emerald-700" },
+              {
+                value: "EXPENSE",
+                label: "Gasto",
+                color: "text-rose-700 dark:text-rose-300",
+              },
+              {
+                value: "INCOME",
+                label: "Ingreso",
+                color: "text-emerald-700 dark:text-emerald-400",
+              },
             ].map((type) => (
               <button
                 key={type.value}
                 type="button"
                 aria-pressed={values.type === type.value}
-                className={`rounded-lg px-3 py-2.5 text-sm font-semibold transition ${values.type === type.value ? `bg-white shadow-sm ${type.color}` : "text-slate-500 hover:text-slate-800"}`}
+                className={`rounded-lg px-3 py-2.5 text-sm font-semibold transition ${values.type === type.value ? `bg-white dark:bg-slate-900 shadow-sm ${type.color}` : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"}`}
                 onClick={() =>
                   setValues((previous) => ({
                     ...previous,
