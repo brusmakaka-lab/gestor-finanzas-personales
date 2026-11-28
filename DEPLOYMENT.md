@@ -16,6 +16,8 @@ Las URL con contraseña se configuran solo como variables del backend. No deben 
 
 ## Render gratuito
 
+Servicio publicado: [gestor-finanzas-personales-api](https://gestor-finanzas-personales-api.onrender.com/api/health). Está vinculado a la rama `main` del repositorio de GitHub y tiene auto-deploy habilitado.
+
 `render.yaml` declara el servicio y sus variables. En el dashboard, usando raíz `backend`, la configuración equivalente es:
 
 | Campo          | Valor                                   |
@@ -43,11 +45,13 @@ Proyecto: `gestor-finanzas-personales`, equipo `brusmakaka-labs-projects`.
 - Install: `npm ci`.
 - Build: `npm run build`.
 - Output: `dist`.
-- `VITE_API_URL`: URL HTTPS real del servicio Render, terminada en `/api`.
+- `VITE_API_URL`: `https://gestor-finanzas-personales-api.onrender.com/api`.
 
 `frontend/vercel.json` dirige las rutas de React Router a `index.html`, por lo que abrir o recargar `/login`, `/register` o `/dashboard` funciona. Los archivos estáticos existentes conservan su resolución normal. La URL de API se incorpora durante la compilación: al cambiarla hay que desplegar una versión nueva.
 
-El código permanece en el repositorio privado de GitHub. Si Vercel no tiene permiso para importarlo, se puede publicar el mismo código revisado mediante la API de despliegue. Para activar despliegues automáticos de Git, concede al proveedor de GitHub de Vercel acceso específicamente a este repositorio y conéctalo en Project Settings → Git.
+El proyecto Vercel está conectado a `brusmakaka-lab/gestor-finanzas-personales` mediante la integración de GitHub, con raíz `frontend`. Los cambios en `main` generan despliegues de producción; el despliegue directo original queda en el historial. El repositorio se prepara como portafolio público con capturas reales y una cuenta demo de datos ficticios; sus credenciales están en el README y no dan acceso a otras cuentas.
+
+La configuración opcional del monitor se detalla en [docs/MONITORING.md](docs/MONITORING.md). Crear el trabajo externo requiere una cuenta propia del proveedor; la guía no implica que el monitor esté activado.
 
 ## Verificación y límites del plan gratuito
 
