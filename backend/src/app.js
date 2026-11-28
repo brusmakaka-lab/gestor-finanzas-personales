@@ -10,6 +10,11 @@ app.disable("x-powered-by");
 app.use(cors({ origin: config.corsOrigins }));
 app.use(express.json({ limit: "16kb" }));
 app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
+app.get("/api/ready", async (_req, res) => {
+  const { prisma } = await import("./lib/prisma.js");
+  await prisma.$queryRaw`SELECT 1`;
+  res.json({ status: "ok", database: "connected" });
+});
 app.use("/api/auth", authRoutes);
 app.use("/api/transactions", transactionRoutes);
 app.use("/api/budgets", budgetRoutes);

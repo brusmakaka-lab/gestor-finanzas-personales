@@ -1,4 +1,8 @@
 import "../config.js";
-import { PrismaClient } from "@prisma/client";
+import { createRequire } from "node:module";
+import { databaseSettings } from "./database.js";
 
-export const prisma = new PrismaClient();
+const settings = databaseSettings(process.env.DATABASE_URL);
+const require = createRequire(import.meta.url);
+const { PrismaClient } = require(`../../generated/${settings.provider}`);
+export const prisma = new PrismaClient({ datasourceUrl: settings.url });

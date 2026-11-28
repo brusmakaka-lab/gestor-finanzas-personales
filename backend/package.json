@@ -9,8 +9,11 @@
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
-    "db:migrate": "prisma migrate dev",
-    "db:generate": "prisma generate",
+    "db:migrate": "node scripts/database-cli.js migrate dev",
+    "db:deploy": "node scripts/database-cli.js migrate deploy",
+    "db:generate": "node scripts/database-cli.js generate",
+    "build": "prisma generate --schema prisma/schema.prisma",
+    "start:production": "npm run db:deploy && node src/index.js",
     "setup": "node scripts/setup.js",
     "test": "node --test --test-concurrency=1",
     "check": "node scripts/check-syntax.js"

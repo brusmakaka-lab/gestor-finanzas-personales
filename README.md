@@ -54,7 +54,7 @@ npm run dev
 
 El comando `Copy-Item` solo es necesario si falta `.env`. El paquete entregado incluye los `.env` de desarrollo solicitados.
 
-Para crear futuras migraciones de SQLite, edita `backend/prisma/schema.prisma` y ejecuta `npx prisma migrate dev --name nombre_del_cambio` desde `backend`. La migración inicial se creó con `npx prisma migrate dev --name init`.
+Para crear futuras migraciones de SQLite, edita `backend/prisma-sqlite/schema.prisma` y ejecuta `npm run db:migrate -- --name nombre_del_cambio` desde `backend`. Mantén los modelos equivalentes en el esquema PostgreSQL (`backend/prisma/schema.prisma`). Una prueba verifica que ambos motores mantienen los mismos modelos.
 
 ## Stack y organización
 
@@ -145,7 +145,7 @@ La sección **Presupuestos del Mes** permite elegir un mes, definir límites por
 
 Las barras suman exclusivamente los gastos de esa categoría en el mes y año seleccionados. Se actualizan al crear, editar o eliminar movimientos y no dependen de los filtros de la lista. Hasta el 80% se muestran verdes; al superar el 80% se muestran amarillas; al superar el 100% se muestran rojas con el importe excedido. Exactamente el 100% mantiene la advertencia amarilla. El progreso visual se limita al ancho de la barra, mientras el texto conserva el gasto real.
 
-La migración `add_budgets` añade el modelo `Budget`, la relación con `User`, la restricción de unicidad y el índice por usuario y período. Está aplicada en la base local. En una copia recién descargada, `npm run setup` aplica ambas migraciones sin borrar los movimientos existentes.
+La migración SQLite `add_budgets` añade el modelo `Budget`, la relación con `User`, la restricción de unicidad y el índice por usuario y período. Está aplicada en la base local. En una copia recién descargada, `npm run setup` selecciona el esquema por `DATABASE_URL` y aplica sus migraciones sin borrar los movimientos existentes.
 
 ## Exportar a Excel
 
@@ -174,16 +174,15 @@ VITE_API_URL="http://localhost:4000/api"
 
 El secreto incluido es el solicitado para desarrollo local. Antes de usar la aplicación fuera de este entorno, reemplázalo por un secreto aleatorio y configura los orígenes y HTTPS de ese despliegue. Si cambias el puerto del frontend, actualiza también `CORS_ORIGINS`.
 
-## Cambiar a PostgreSQL
+## PostgreSQL y despliegue gratuito
 
-SQLite es el motor predeterminado. Para una instalación nueva en PostgreSQL:
+El esquema principal `backend/prisma/schema.prisma` usa PostgreSQL. Sus migraciones están en `backend/prisma/migrations`. El esquema y las migraciones anteriores de SQLite se conservan en `backend/prisma-sqlite`; la base local sigue en `backend/prisma/dev.db`. `DATABASE_URL="file:./dev.db"` continúa funcionando sin servicios externos.
 
-1. Crea una base PostgreSQL y configura `DATABASE_URL` con `postgresql://usuario:clave@localhost:5432/finanzas?schema=public`.
-2. Copia `backend/prisma/schema.prisma` a una carpeta nueva `backend/prisma-postgresql/schema.prisma` y reemplaza `provider = "sqlite"` por `provider = "postgresql"`. Así conservas el historial de SQLite.
-3. Desde `backend`, ejecuta `npx prisma migrate dev --schema prisma-postgresql/schema.prisma --name init_postgresql` y `npx prisma generate --schema prisma-postgresql/schema.prisma`.
-4. Inicia el backend normalmente. Para las siguientes migraciones y generaciones de PostgreSQL, usa siempre `--schema prisma-postgresql/schema.prisma`. `npm run setup` está preparado para el esquema SQLite predeterminado.
+Los scripts `setup`, `db:migrate`, `db:deploy` y `db:generate` seleccionan el motor según `DATABASE_URL`. Los clientes Prisma se generan por separado en `backend/generated`, una carpeta ignorada por Git. Para PostgreSQL, `DATABASE_URL` contiene la conexión agrupada de Neon y `DIRECT_URL` la conexión directa de las migraciones.
 
-Las migraciones SQL de SQLite no se reutilizan en PostgreSQL. El cambio de motor no transfiere los registros existentes; conserva `prisma/dev.db` si necesitas exportarlos.
+El repositorio incluye `render.yaml` (servicio gratuito, generación del cliente y migraciones al arrancar) y `frontend/vercel.json` (Vite y redirección de las rutas de React Router). Consulta **[DEPLOYMENT.md](DEPLOYMENT.md)** para la configuración exacta y las comprobaciones de producción.
+
+La migración PostgreSQL inicial crea los tres modelos desde cero. `migrate deploy` aplica ese SQL versionado; no genera tablas a partir de un esquema sin migraciones. Las cuentas y datos locales no se copian automáticamente a la base pública.
 
 ## Verificación
 
@@ -195,7 +194,7 @@ npm test
 npm audit
 ```
 
-Las 15 pruebas de integración crean una base SQLite temporal en `backend/work/` y verifican hash de contraseñas, registro duplicado, credenciales, JWT vencido o alterado, CRUD, filtros, validación, persistencia, aislamiento entre usuarios, respuestas JSON, CORS y presupuestos (períodos, unicidad, validación y borrado por propietario).
+Las 18 pruebas del backend incluyen las 15 pruebas de integración en una base SQLite temporal, consistencia de ambos esquemas y validación de configuración de producción. El flujo de integración también admite `TEST_DATABASE_URL` y `TEST_DATABASE_DIRECT_URL` de una base PostgreSQL de pruebas aislada; elimina únicamente las cuentas que crea. No uses una base compartida para pruebas. Se verifican contraseñas, registro, credenciales, JWT, CRUD, filtros, validación, persistencia, aislamiento, JSON, CORS, disponibilidad de la base y presupuestos.
 
 Frontend:
 

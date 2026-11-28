@@ -3,7 +3,7 @@ import { config } from "./config.js";
 import { prisma } from "./lib/prisma.js";
 
 await prisma.$connect();
-const server = app.listen(config.port, "127.0.0.1", () => {
+const server = app.listen(config.port, config.host, () => {
   console.log(`API disponible en http://localhost:${config.port}/api`);
 });
 server.on("error", async (error) => {

@@ -13,7 +13,14 @@ mkdirSync(workRoot, { recursive: true });
 const testDirectory = mkdtempSync(resolve(workRoot, "api-"));
 const databasePath = resolve(testDirectory, "test.db");
 writeFileSync(databasePath, "");
-process.env.DATABASE_URL = `file:${databasePath.replaceAll("\\", "/")}`;
+const postgresTestUrl = process.env.TEST_DATABASE_URL;
+if (postgresTestUrl && !/^postgres(?:ql)?:\/\//.test(postgresTestUrl))
+  throw new Error("TEST_DATABASE_URL requiere PostgreSQL.");
+process.env.DATABASE_URL =
+  postgresTestUrl || `file:${databasePath.replaceAll("\\", "/")}`;
+process.env.DIRECT_URL = postgresTestUrl
+  ? process.env.TEST_DATABASE_DIRECT_URL || postgresTestUrl
+  : process.env.DATABASE_URL;
 process.env.JWT_SECRET = "secreto-exclusivo-de-las-pruebas";
 const { app } = await import("../src/app.js");
 const { prisma } = await import("../src/lib/prisma.js");
@@ -26,7 +33,13 @@ let budgetId;
 before(async () => {
   execFileSync(
     process.execPath,
-    ["node_modules/prisma/build/index.js", "migrate", "deploy"],
+    [
+      "node_modules/prisma/build/index.js",
+      "migrate",
+      "deploy",
+      "--schema",
+      postgresTestUrl ? "prisma/schema.prisma" : "prisma-sqlite/schema.prisma",
+    ],
     { env: process.env, stdio: "pipe" },
   );
   owner = (
@@ -52,6 +65,11 @@ before(async () => {
 });
 
 after(async () => {
+  if (postgresTestUrl) {
+    const ids = [owner?.user.id, other?.user.id].filter(Number.isInteger);
+    if (ids.length)
+      await prisma.user.deleteMany({ where: { id: { in: ids } } });
+  }
   await prisma.$disconnect();
   const target = resolve(testDirectory);
   assert.ok(target.startsWith(`${workRoot}${sep}`));
@@ -273,6 +291,10 @@ test("edición y eliminación: respuestas y persistencia en SQLite", async () =>
 
 test("API: health, 404 en JSON y CORS de desarrollo", async () => {
   assert.equal((await api.get("/api/health").expect(200)).body.status, "ok");
+  assert.equal(
+    (await api.get("/api/ready").expect(200)).body.database,
+    "connected",
+  );
   assert.equal(
     (await api.get("/api/no-existe").expect(404)).body.message,
     "Ruta no encontrada.",

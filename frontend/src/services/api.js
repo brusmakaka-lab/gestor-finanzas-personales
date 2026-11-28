@@ -11,7 +11,7 @@ export function readToken() {
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:4000/api",
-  timeout: 15000,
+  timeout: import.meta.env.PROD ? 90000 : 15000,
 });
 
 api.interceptors.request.use((config) => {
