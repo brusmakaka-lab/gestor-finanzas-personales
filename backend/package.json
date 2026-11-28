@@ -1,0 +1,35 @@
+{
+  "name": "finanzas-backend",
+  "version": "1.0.0",
+  "description": "API del Gestor de Finanzas Personales",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "db:migrate": "prisma migrate dev",
+    "db:generate": "prisma generate",
+    "setup": "node scripts/setup.js",
+    "test": "node --test --test-concurrency=1",
+    "check": "node scripts/check-syntax.js"
+  },
+  "type": "module",
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "prisma": "6.19.3",
+    "supertest": "^7.1.4"
+  },
+  "overrides": {
+    "effect": "3.22.5",
+    "deepmerge-ts": "8.0.2"
+  }
+}
